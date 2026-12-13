@@ -1,0 +1,44 @@
+# ---- Secrets: never commit ----
+# be/.env holds MongoDB, Clerk, SMTP and VAPID credentials; fe-react/.env.local the
+# Clerk publishable key. Set these in Render / Vercel instead.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+vapid_private_key*
+vapid_public_key*
+.clerk/
+
+# ---- Personal data ----
+# The old JSON store (portfolios, transactions, alerts, push subscriptions with
+# emails). The live data is in MongoDB; these local files are only a backup.
+be/data/store/
+be/data/subscriptions.json
+# be/data/symbols.json IS committed: it is the base watchlist the app needs.
+
+# ---- Dependencies & builds ----
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# ---- Logs & temp ----
+*.log
+npm-debug.log*
+*.tmp
+*.pid
+
+# ---- Tooling ----
+.playwright-mcp/
+.vercel/
+.claude/settings.local.json
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json

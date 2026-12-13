@@ -1,0 +1,302 @@
+{
+ "stocks": [
+  {
+   "symbol": "HDFCBANK",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "ICICIBANK",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "SBIN",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "KOTAKBANK",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "AXISBANK",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "INDUSINDBK",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "BANKBARODA",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "PNB",
+   "sector": "Banking"
+  },
+  {
+   "symbol": "BAJFINANCE",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "BAJAJFINSV",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "SBILIFE",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "HDFCLIFE",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "CHOLAFIN",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "IFCI",
+   "sector": "Finance"
+  },
+  {
+   "symbol": "TCS",
+   "sector": "IT"
+  },
+  {
+   "symbol": "INFY",
+   "sector": "IT"
+  },
+  {
+   "symbol": "WIPRO",
+   "sector": "IT"
+  },
+  {
+   "symbol": "HCLTECH",
+   "sector": "IT"
+  },
+  {
+   "symbol": "TECHM",
+   "sector": "IT"
+  },
+  {
+   "symbol": "LTIM",
+   "sector": "IT"
+  },
+  {
+   "symbol": "PERSISTENT",
+   "sector": "IT"
+  },
+  {
+   "symbol": "COFORGE",
+   "sector": "IT"
+  },
+  {
+   "symbol": "RELIANCE",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "ONGC",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "NTPC",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "POWERGRID",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "COALINDIA",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "BPCL",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "IOC",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "TATAPOWER",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "ADANIGREEN",
+   "sector": "Energy"
+  },
+  {
+   "symbol": "MARUTI",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "TATAMOTORS",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "M&M",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "BAJAJ-AUTO",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "EICHERMOT",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "HEROMOTOCO",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "TVSMOTOR",
+   "sector": "Auto"
+  },
+  {
+   "symbol": "HINDUNILVR",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "ITC",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "NESTLEIND",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "BRITANNIA",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "DABUR",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "TATACONSUM",
+   "sector": "FMCG"
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "sector": "Pharma"
+  },
+  {
+   "symbol": "DRREDDY",
+   "sector": "Pharma"
+  },
+  {
+   "symbol": "CIPLA",
+   "sector": "Pharma"
+  },
+  {
+   "symbol": "DIVISLAB",
+   "sector": "Pharma"
+  },
+  {
+   "symbol": "LUPIN",
+   "sector": "Pharma"
+  },
+  {
+   "symbol": "TATASTEEL",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "JSWSTEEL",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "HINDALCO",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "VEDL",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "SAIL",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "NMDC",
+   "sector": "Metals"
+  },
+  {
+   "symbol": "LT",
+   "sector": "Infra"
+  },
+  {
+   "symbol": "ADANIPORTS",
+   "sector": "Infra"
+  },
+  {
+   "symbol": "ULTRACEMCO",
+   "sector": "Infra"
+  },
+  {
+   "symbol": "GRASIM",
+   "sector": "Infra"
+  },
+  {
+   "symbol": "DLF",
+   "sector": "Infra"
+  },
+  {
+   "symbol": "BHARTIARTL",
+   "sector": "Telecom"
+  },
+  {
+   "symbol": "IDEA",
+   "sector": "Telecom"
+  },
+  {
+   "symbol": "INDUSTOWER",
+   "sector": "Telecom"
+  },
+  {
+   "symbol": "TITAN",
+   "sector": "Consumer"
+  },
+  {
+   "symbol": "ASIANPAINT",
+   "sector": "Consumer"
+  },
+  {
+   "symbol": "TRENT",
+   "sector": "Consumer"
+  },
+  {
+   "symbol": "DMART",
+   "sector": "Consumer"
+  }
+ ],
+ "etfs": [
+  {
+   "symbol": "NIFTYBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "BANKBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "GOLDBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "SILVERBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "JUNIORBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "LIQUIDBEES",
+   "sector": "ETF"
+  },
+  {
+   "symbol": "ITBEES",
+   "sector": "ETF"
+  }
+ ]
+}

@@ -1,0 +1,219 @@
+/* ===================================================================================
+   Phone layout. Loaded last so it wins over app.css / rebuilt.css / theme.css.
+   - <=640px: the left rail becomes a bottom tab bar, the header slims to one row,
+     pages tighten, tables scroll sideways with a pinned first column, and popovers
+     open as bottom sheets so they never run off-screen.
+   - (hover:none): touch devices get the controls that desktop only shows on hover.
+   =================================================================================== */
+
+:root{--tabbar:0px}
+
+/* ---------- Touch: no hover, so hover-revealed controls must always show ---------- */
+@media (hover:none){
+  .watch,.row-dots{opacity:1}
+  .idx-x{opacity:.7}
+  /* HTML5 drag-and-drop does not work with touch, so the grip only misleads. */
+  .grip{display:none}
+  /* A tap leaves :hover stuck on; the lift would also make a transformed ancestor
+     the containing block for fixed-position popovers inside it. */
+  .stat:hover,.gcard:hover,.idx:hover,.lp-card:hover,.lp-btn:hover,
+  .ipo-row:hover,.ipo-grid .ipo-row:hover,.pf-quad>.exp-card:hover,
+  button.b:hover:not(:disabled),button.b.gh:hover:not(:disabled){transform:none}
+}
+
+@media (max-width:640px){
+  :root{--tabbar:calc(62px + env(safe-area-inset-bottom,0px))}
+
+  /* Dynamic viewport height: 100vh on mobile includes the area under the URL bar. */
+  .app{height:100vh;height:100dvh}
+  .landing{height:100dvh}
+
+  /* iOS zooms the page on focus of any field under 16px. */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}
+
+  /* ---------- Bottom tab bar (was the left rail) ---------- */
+  .app.has-rail{flex-direction:column}
+  .app-main{padding-bottom:var(--tabbar)}
+  .rail,.rail.collapsed{
+    position:fixed;left:0;right:0;bottom:0;z-index:100;
+    width:auto;height:var(--tabbar);padding:0 4px env(safe-area-inset-bottom,0px);
+    flex-direction:row;gap:0;
+    border-right:0;border-top:1px solid var(--line);
+    background:var(--surface);
+  }
+  :root[data-theme="dark"] .rail{background:#050506}
+  .rail-top{display:none}
+  .rail-items{flex-direction:row;flex:1;gap:0;overflow:visible;justify-content:space-around}
+  .rail-i,.rail.collapsed .rail-i{
+    flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;
+    padding:8px 2px 6px;border-radius:10px;font-size:10.5px;font-weight:700;
+  }
+  .rail-i.on{background:transparent}
+  .rail-i.on::before{left:28%;right:28%;top:0;bottom:auto;width:auto;height:3px;border-radius:0 0 3px 3px}
+  .rail-lbl,.rail.collapsed .rail-lbl{opacity:1;width:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .rail-b,.rail.collapsed .rail-b{
+    position:absolute;top:4px;left:calc(50% + 6px);margin:0;
+    min-width:16px;padding:0 4px;font-size:9.5px;line-height:15px;
+  }
+
+  /* ---------- Top bar: one slim row ---------- */
+  .topbar{height:58px;gap:10px;padding:0 10px}
+  .brand{gap:0}
+  .brand-tx{display:none}
+  .logo{width:36px;height:36px;font-size:18px;border-radius:10px}
+  .idx-strip{height:46px;gap:6px}
+  .idx{min-width:112px;height:44px;max-height:44px;padding:5px 10px;border-radius:10px}
+  .idx .nm{font-size:9.5px;letter-spacing:.05em}
+  .idx .vl{gap:5px;margin-top:0}
+  .idx .pv{font-size:13.5px}
+  .idx .pc{font-size:10.5px}
+  .mkt{gap:8px}
+  .clock{display:none}
+  /* Status reads from the pulsing dot alone; the label would crowd the strip. */
+  .badge{font-size:0;gap:0;padding:8px}
+  .badge .d{width:8px;height:8px}
+  .theme-btn{width:34px;height:34px}
+  .err-banner{margin:8px 10px 0}
+
+  /* ---------- Pages ---------- */
+  .page.solo,.page.wl{padding:10px 10px 12px;gap:10px}
+  .pf{padding:12px 10px 14px;gap:12px}
+  .page-scroll{gap:12px}
+  .page-head{padding:12px 12px 0;flex-wrap:wrap;gap:10px}
+  .page-h1,.pf-h1{font-size:21px}
+  .pf-head{gap:10px}
+  .pf-actions{flex-wrap:wrap}
+  :root,:root[data-theme="dark"]{--r:14px}
+
+  .card-h{flex-wrap:wrap;gap:8px;padding:11px 12px}
+  .card-h .search{flex:1 1 100%;width:auto;min-width:0;order:5}
+  .card-h .feed{font-size:10.5px}
+  .tabs{flex-shrink:0}
+  .tab{padding:7px 12px}
+  .toolbar{padding:9px 12px}
+  /* Sector chips scroll sideways instead of wrapping into several rows. */
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip-b{flex-shrink:0;padding:6px 12px}
+  .pager{margin-left:0}
+
+  /* ---------- Tables: sideways scroll with the symbol column pinned ---------- */
+  .tbl{overflow:auto;-webkit-overflow-scrolling:touch}
+  thead th{padding:9px 10px}
+  tbody td{padding:10px 10px;font-size:12.5px}
+  .tbl th:first-child,.tbl td:first-child{
+    position:sticky;left:0;z-index:1;background:var(--surface);
+    box-shadow:1px 0 0 var(--line);
+  }
+  .tbl thead th:first-child{z-index:3}
+  .tbl tfoot td:first-child{background:var(--raised)}
+  .pf-tbl th,.pf-tbl td{padding-left:10px;padding-right:10px;white-space:nowrap}
+  .chg{min-width:62px;padding:3px 7px;font-size:11.5px}
+  .bar-c{min-width:112px}
+  .bar{width:112px}
+
+  .tbl-foot{padding:10px 12px;justify-content:center}
+  .tbl-foot .pg-i{flex:1 0 100%;text-align:center}
+  /* Numbered pages don't fit next to the arrows; arrows plus the count is enough. */
+  .tbl-foot .pg-pages{display:none}
+  .pg-b{min-width:38px;height:34px}
+
+  /* ---------- Grids collapse to one column ---------- */
+  .grid.g2,.grid.g3{grid-template-columns:1fr;gap:10px}
+  .gcard{padding:16px}
+  .gcard .val{font-size:23px}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{padding:12px 13px}
+  .stat-l{font-size:10.5px}
+  .stat-v{font-size:18px}
+  .pf-quad{grid-auto-rows:340px}
+  .tax-grid,.exp-card.is-expanded .tax-grid{grid-template-columns:1fr;padding:12px}
+  .ipo-grid{padding:12px;gap:12px}
+  .ipo-grid .ipo-row{padding:16px}
+  .ipo-grid .ipo-figs{gap:16px}
+  .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* ---------- Charts ---------- */
+  .ov-body,.chart-wrap,.alloc{padding:12px}
+  .donut{width:180px;height:180px}
+  .legend{max-height:none;min-width:0;width:100%}
+  .hb-row{grid-template-columns:70px 1fr 72px;gap:8px}
+  .chart-head{justify-content:flex-start;overflow-x:auto}
+
+  /* ---------- Alerts list rows ---------- */
+  .nitem{flex-wrap:wrap;padding:12px}
+  .nitem .r{flex-wrap:wrap;margin-left:auto}
+  .edit-in,.tgt .edit-in{width:84px}
+  .wopt .wv{width:72px}
+
+  /* ---------- Popovers become bottom sheets ---------- */
+  .pop,.pop.pm-pop,.wpop,.wpop.add-sym,.wrap-watch .wpop.cmenu,
+  .create-pop,.card-tools .create-wrap .create-pop{
+    position:fixed;left:8px;right:8px;top:auto;bottom:calc(var(--tabbar) + 8px);
+    width:auto;min-width:0;max-width:none;
+    max-height:calc(100dvh - var(--tabbar) - 80px);overflow-y:auto;
+    z-index:150;border-radius:18px;
+    box-shadow:0 -10px 40px rgba(0,0,0,.45),0 0 0 1px var(--line-2);
+  }
+  .cmenu .cm-i{padding:11px 10px;font-size:14px}
+  .wopt{padding:10px 8px}
+  .fld-row{flex-wrap:wrap}
+  .pop-actions .btn-primary,.pop-actions .btn-ghost{padding:12px 14px}
+
+  .modal-back{padding:10px;align-items:flex-end}
+  .modal{padding:18px;max-height:calc(100dvh - 20px)}
+  .modal-actions{flex-wrap:wrap}
+  .modal-actions>*{flex:1}
+
+  /* Expanded dashboard card */
+  .exp-overlay{padding:8px}
+  .exp-close{top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:50%;transform:translateX(50%)}
+  .exp-close kbd{display:none}
+  .exp-card.is-expanded>.card-h{padding:12px 14px}
+  .exp-card.is-expanded .pf-tbl th,.exp-card.is-expanded .pf-tbl td{padding:11px 12px;font-size:13px}
+  .exp-card.is-expanded .alloc-body{flex-direction:column;gap:12px}
+  .exp-card.is-expanded .alloc-chart{flex:0 0 auto;width:100%;height:280px!important}
+  .exp-card.is-expanded .alloc-legend{width:100%}
+
+  /* ---------- Toasts sit above the tab bar ---------- */
+  .toast-wrap{left:10px;right:10px;bottom:calc(var(--tabbar) + 10px);align-items:stretch}
+  .toast{max-width:none}
+
+  .gate{padding:24px 14px}
+  .gate-card{padding:26px 20px}
+
+  /* ---------- Landing ---------- */
+  .lp-in{padding:0 16px}
+  .lp-nav{height:64px}
+  .lp-brand{font-size:18px;gap:10px}
+  .lp-logo{width:36px;height:36px;font-size:18px}
+  .lp-brand small{display:none}
+  .lp-hero{gap:28px;padding:20px 0 28px}
+  .lp h1{font-size:clamp(30px,9vw,40px);margin:16px 0 14px}
+  .lp-sub{font-size:15.5px;margin-bottom:22px}
+  .lp-cta .lp-btn{flex:1 1 auto;text-align:center}
+  .lp-mock{padding:16px;border-radius:18px}
+  .lp-big strong{font-size:26px}
+  .lp-chart{height:130px}
+  .lp-idx>div{flex:0 0 150px;padding:12px 14px}
+  .lp-idx .v{font-size:16px}
+  .lp-sec{padding:48px 0 4px}
+  .lp-sec>.lp-in>p{font-size:15px;margin-bottom:22px}
+  .lp-card{padding:18px}
+  .lp-band{margin-top:48px;padding:26px 18px}
+  .lp-foot{padding:26px 0 32px}
+}
+
+/* Very narrow phones (iPhone SE / small Android). */
+@media (max-width:380px){
+  .rail-i,.rail.collapsed .rail-i{font-size:9.5px}
+  .idx{min-width:100px;padding:5px 8px}
+  .stat-row{grid-template-columns:1fr}
+  .tab{padding:6px 10px}
+}
+
+/* Phone in landscape: little height, so keep the chrome short. */
+@media (max-height:500px) and (orientation:landscape) and (max-width:950px){
+  .topbar{height:52px}
+  .pf-quad{grid-auto-rows:300px}
+}

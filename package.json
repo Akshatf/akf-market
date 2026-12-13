@@ -1,0 +1,11 @@
+{
+  "name": "mmtc-rebuilt",
+  "private": true,
+  "description": "RECONSTRUCTED root package.json - run the API and the UI together",
+  "scripts": {
+    "install:all": "npm --prefix be install && npm --prefix fe-react install",
+    "be": "npm --prefix be start",
+    "fe": "npm --prefix fe-react run dev",
+    "dev": "trap 'kill 0' INT TERM EXIT; npm run be & npm run fe & wait"
+  }
+}

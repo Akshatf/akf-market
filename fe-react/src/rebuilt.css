@@ -1,0 +1,91 @@
+/* RECONSTRUCTED - additions only; app.css is untouched. */
+
+/* Watchlist page: main card + sidebar. The original rule for this layout was lost. */
+.page.wl{grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:14px 20px 18px}
+@media(max-width:1150px){.page.wl{grid-template-columns:minmax(0,1fr)}}
+.page.wl>.card{min-height:0}
+.page.wl>.side{padding-right:2px}
+
+/* Row menu for custom symbols */
+.wrap-watch .wpop.cmenu{min-width:190px}
+.cmenu .cm-i{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;
+  padding:7px 8px;font:inherit;font-size:12.5px;font-weight:600;color:var(--text);cursor:pointer}
+.cmenu .cm-i:hover{background:var(--raised)}
+.cmenu .cm-i.danger{color:var(--down)}
+.cmenu .cm-i.danger:hover{background:var(--down-bg)}
+.row-dots{background:none;border:0;color:var(--faint);cursor:pointer;font-size:16px;line-height:1;padding:2px 7px;border-radius:6px;opacity:0}
+tbody tr:hover .row-dots{opacity:1}
+.row-dots:hover{background:var(--raised);color:var(--text)}
+.cell-act{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.chg-sub{display:block;font-size:10.5px;color:var(--faint);margin-top:2px}
+
+/* Header / app shell helpers */
+.idx-stale{opacity:.6}
+.app-body{display:flex;flex-direction:column;flex:1;min-height:0}
+.err-banner{margin:10px 20px 0}
+
+/* Misc small bits used by the rebuilt pages */
+.link-b{background:none;border:0;color:var(--violet);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0}
+.link-b:hover{text-decoration:underline}
+.sel-lg{padding:8px 12px;font-size:13px}
+.num-r{text-align:right}
+.fld select{padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--input);color:var(--text);font:inherit;font-size:13px;width:100%}
+.fld select:focus{outline:none;border-color:var(--violet)}
+.pf-pad{padding:14px 16px}
+.hold-list{display:flex;flex-direction:column;gap:6px;padding:12px 16px}
+.hold-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--raised)}
+.hold-item .nm{font-weight:700;font-size:13px}
+.hold-item .bk{font-size:11.5px;color:var(--faint)}
+.hold-form{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 14px}
+.hold-form .np-in{flex:1;min-width:130px}
+.alloc-bars{display:flex;flex-direction:column;gap:2px;padding:12px 16px 16px}
+.alloc-bars .subbar-row .nm{width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alloc-bars .subbar-row .xv{width:100px}
+.pf-twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:980px){.pf-twocol{grid-template-columns:1fr}}
+.ipo-section{display:flex;flex-direction:column;gap:0;margin-bottom:14px}
+.ipo-section .sec-head{position:static;border-radius:var(--r) var(--r) 0 0}
+.ipo-px{font-size:15px;font-weight:800}
+
+/* Single-row pages must let the row shrink so inner panes scroll instead of the page growing. */
+.page.solo{grid-template-rows:minmax(0,1fr)}
+
+/* Watchlist: alerts side panel can be closed and reopened. */
+.page.wl.no-side{grid-template-columns:minmax(0,1fr)}
+.blk-h-r{display:flex;align-items:center;gap:6px}
+.side-x{border:0;background:transparent;color:var(--faint);cursor:pointer;font:inherit;font-size:18px;line-height:1;
+  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;padding:0}
+.side-x:hover{background:var(--raised);color:var(--text)}
+.side-tgl{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:var(--r-s);
+  border:1px solid var(--line-2);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.side-tgl:hover{color:var(--text);background:var(--raised)}
+.side-tgl.on{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+.side-tgl-n{min-width:18px;padding:0 5px;border-radius:9px;background:var(--raised);color:var(--text);font-size:10.5px;text-align:center}
+/* Narrow screens: the panel is a slide-over drawer. app.css tried to hide .side below
+   1150px, but a later .side{display:flex} rule overrode it, so the panel used to
+   stack under the table and squeeze it. */
+.side-back{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.5);backdrop-filter:blur(2px);animation:sideFade .18s ease}
+.side.drawer{
+  position:fixed;top:0;right:0;bottom:var(--tabbar,0px);z-index:120;
+  width:min(360px,92vw);padding:12px;overflow-y:auto;
+  background:var(--bg);border-left:1px solid var(--line);
+  box-shadow:-20px 0 50px rgba(0,0,0,.45);animation:sideIn .22s cubic-bezier(.16,1,.3,1);
+}
+@keyframes sideIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes sideFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.side.drawer,.side-back{animation:none}}
+@media(max-width:640px){.side-tgl-l{display:none}}
+
+/* Row menu: inline confirm before removing a symbol. */
+.cm-confirm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 4px 2px}
+.cm-confirm>span{flex:1 0 100%;font-size:12.5px;font-weight:700;color:var(--down);margin-bottom:2px}
+.cm-confirm .ibtn{flex:1}
+
+/* Auth: boot screen, sign-in gate and the account button in the header. */
+.boot{min-height:100vh;display:grid;place-items:center;padding:24px;text-align:center;
+  color:var(--muted);font-weight:600;background:var(--bg)}
+.auth-gate{min-height:100vh;min-height:100dvh;background:var(--bg)}
+.auth-gate .gate-ico{font-size:22px}
+.auth-gate .link-b{margin-top:2px}
+.user-btn{display:flex;align-items:center;flex-shrink:0}

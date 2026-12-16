@@ -229,12 +229,54 @@ async function fetchYahooBatch(symbols, retries = 3, baseDelayMs = 3000) {
       const res = await yahooFinance.quote(symbols);
       return Array.isArray(res) ? res : res ? [res] : [];
     } catch (error) {
-      const isRateLimited = /Too Many Requests/i.test(error.message || "");
+      // A blocked crumb request (datacenter IPs) won't recover by waiting; fail fast
+      // so the crumb-free chart fallback can take over.
+      const isRateLimited = /Too Many Requests/i.test(error.message || "") && !/crumb/i.test(error.message || "");
       if (!isRateLimited || attempt >= retries) throw error;
       const jitter = Math.random() * 1000;
       await sleep(baseDelayMs * 2 ** attempt + jitter);
     }
   }
+}
+
+// Crumb-free fallback: Yahoo's chart endpoint needs no crumb/cookie, so it still works
+// when the quote endpoint refuses our IP (e.g. cloud hosts). Open and previous close
+// come from the daily candles (last bar = current/latest session).
+async function fetchYahooChartQuote(sym) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`;
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`chart ${res.status}`);
+  const r = (await res.json())?.chart?.result?.[0];
+  const m = r?.meta;
+  if (!m || m.regularMarketPrice == null) return null;
+  const q = r.indicators?.quote?.[0] || {};
+  const closes = (q.close || []).filter((v) => v != null);
+  const opens = (q.open || []).filter((v) => v != null);
+  const prev = closes.length >= 2 ? closes[closes.length - 2] : m.chartPreviousClose ?? null;
+  return shapeYahooQuote({
+    regularMarketPrice: m.regularMarketPrice,
+    regularMarketOpen: opens.length ? opens[opens.length - 1] : null,
+    regularMarketPreviousClose: prev,
+    regularMarketDayLow: m.regularMarketDayLow,
+    regularMarketDayHigh: m.regularMarketDayHigh,
+    fiftyTwoWeekLow: m.fiftyTwoWeekLow,
+    fiftyTwoWeekHigh: m.fiftyTwoWeekHigh,
+  });
+}
+
+export async function fetchYahooCharts(symbols, concurrency = 6) {
+  const out = {};
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, symbols.length) }, async () => {
+    while (i < symbols.length) {
+      const sym = symbols[i++];
+      try {
+        const q = await fetchYahooChartQuote(sym);
+        if (q) out[sym] = q;
+      } catch { /* leave this symbol unpriced */ }
+    }
+  }));
+  return out;
 }
 
 // NSE is preferred per symbol (it is the authoritative source and carries the fuller
@@ -296,6 +338,9 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
         `fetchQuotes: Yahoo batch of ${batch.length} failed:`,
         error.message || error
       );
+      const viaChart = await fetchYahooCharts(batch);
+      Object.assign(result, viaChart);
+      console.log(`fetchQuotes: chart fallback priced ${Object.keys(viaChart).length}/${batch.length}`);
     }
   }
 

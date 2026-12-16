@@ -163,9 +163,13 @@ async function fetchQuoteFromNse(yfSymbol) {
       weekHigh: week.max ?? null,
     };
   } catch (error) {
+    nseErrors.set(String(error?.message || error).slice(0, 120), (nseErrors.get(String(error?.message || error).slice(0, 120)) || 0) + 1);
     return null;
   }
 }
+
+// Reasons NSE lookups failed since the last fetchQuotes summary (message -> count).
+const nseErrors = new Map();
 
 async function fetchQuoteWithRetry(sym, retries = 3, baseDelayMs = 3000) {
   for (let attempt = 0; ; attempt++) {
@@ -289,8 +293,11 @@ export async function fetchYahooCharts(symbols, concurrency = 6) {
 export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
   if (!symbols.length) return {};
 
+  const t0 = Date.now();
   const result = {};
   const needYahoo = [];
+  let nseOk = 0, yahooOk = 0, chartOk = 0;
+  nseErrors.clear();
 
   for (const [index, sym] of symbols.entries()) {
     // Only pace the NSE calls; the Yahoo side is now batched, not looped.
@@ -304,6 +311,7 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
       }
     }
     if (nseQuote) {
+      nseOk++;
       const { price, open, prevClose, dayLow, dayHigh, weekLow, weekHigh } = nseQuote;
       result[sym] = {
         price,
@@ -331,7 +339,7 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
         const key = q?.symbol;
         if (!key) continue;
         const shaped = shapeYahooQuote(q);
-        if (shaped) result[key] = shaped;
+        if (shaped) { result[key] = shaped; yahooOk++; }
       }
     } catch (error) {
       console.error(
@@ -340,10 +348,20 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
       );
       const viaChart = await fetchYahooCharts(batch);
       Object.assign(result, viaChart);
-      console.log(`fetchQuotes: chart fallback priced ${Object.keys(viaChart).length}/${batch.length}`);
+      chartOk += Object.keys(viaChart).length;
+      console.log(`[quotes] chart fallback priced ${Object.keys(viaChart).length}/${batch.length}`);
     }
   }
 
+  const missing = symbols.filter((s) => !result[s]);
+  console.log(
+    `[quotes] ${symbols.length} requested | nse=${nse ? nseOk : "skipped"} yahoo=${yahooOk} chart=${chartOk} missing=${missing.length} | ${Date.now() - t0}ms` +
+      (missing.length ? ` | unpriced: ${missing.slice(0, 8).join(",")}${missing.length > 8 ? ",..." : ""}` : "")
+  );
+  if (nse && nseErrors.size) {
+    const top = [...nseErrors].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m, n]) => `"${m}" x${n}`).join("; ");
+    console.log(`[quotes] NSE failures: ${top}`);
+  }
   return result;
 }
 

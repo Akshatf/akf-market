@@ -127,12 +127,14 @@ router.patch("/periodic/:id", wrapAsync(async (req, res) => {
   Object.assign(fields, target.fields);
   if (!Object.keys(fields).length) return res.status(400).json({ detail: "Nothing to update" });
 
-  await getDb().collection("periodic_items").updateOne({ _id: req.params.id }, { $set: fields });
+  const r = await getDb().collection("periodic_items").updateOne({ _id: req.params.id }, { $set: fields });
+  if (!r.matchedCount) return res.status(404).json({ detail: "Alert not found" });
   res.json({ status: "ok" });
 }));
 
 router.delete("/periodic/:id", wrapAsync(async (req, res) => {
-  await getDb().collection("periodic_items").deleteOne({ _id: req.params.id });
+  const r = await getDb().collection("periodic_items").deleteOne({ _id: req.params.id });
+  if (!r.deletedCount) return res.status(404).json({ detail: "Alert not found" });
   res.json({ status: "ok" });
 }));
 
@@ -167,15 +169,17 @@ router.patch("/threshold/:id", wrapAsync(async (req, res) => {
   if (!threshold_percent || threshold_percent <= 0) {
     return res.status(400).json({ detail: "threshold_percent must be a positive number" });
   }
-  await getDb().collection("threshold_items").updateOne(
+  const r = await getDb().collection("threshold_items").updateOne(
     { _id: req.params.id },
     { $set: { threshold_percent } }
   );
+  if (!r.matchedCount) return res.status(404).json({ detail: "Alert not found" });
   res.json({ status: "ok" });
 }));
 
 router.delete("/threshold/:id", wrapAsync(async (req, res) => {
-  await getDb().collection("threshold_items").deleteOne({ _id: req.params.id });
+  const r = await getDb().collection("threshold_items").deleteOne({ _id: req.params.id });
+  if (!r.deletedCount) return res.status(404).json({ detail: "Alert not found" });
   res.json({ status: "ok" });
 }));
 

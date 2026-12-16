@@ -16,6 +16,13 @@ import { registerExtraSymbols } from "../quoteCache.js";
 export const portfolioRouter = express.Router();
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
+const notFound = (message) => Object.assign(new Error(message), { status: 404 });
+// Lookups are owner-scoped, so another user's portfolio reads as "not found".
+async function ownPortfolio(id) {
+  const p = await getPortfolio(id);
+  if (!p) throw notFound("Portfolio not found");
+  return p;
+}
 const normalizeSymbol = (s) => String(s || "").trim().toUpperCase();
 
 function parseTxn(body) {
@@ -55,22 +62,22 @@ portfolioRouter.post("/portfolios", wrapAsync(async (req, res) => {
 portfolioRouter.patch("/portfolios/:id", wrapAsync(async (req, res) => {
   const name = String(req.body?.name || "").trim();
   if (!name) throw badRequest("name is required");
-  if (!(await getPortfolio(req.params.id))) throw badRequest("Portfolio not found");
+  await ownPortfolio(req.params.id);
   res.json(await renamePortfolio(req.params.id, name));
 }));
 
 portfolioRouter.delete("/portfolios/:id", wrapAsync(async (req, res) => {
+  await ownPortfolio(req.params.id);
   await deletePortfolio(req.params.id);
   res.json({ status: "ok" });
 }));
 
 portfolioRouter.get("/portfolios/:id/summary", wrapAsync(async (req, res) => {
-  const portfolio = await getPortfolio(req.params.id);
-  if (!portfolio) throw badRequest("Portfolio not found");
-  res.json(await buildSummary(portfolio));
+  res.json(await buildSummary(await ownPortfolio(req.params.id)));
 }));
 
 portfolioRouter.get("/portfolios/:id/history", wrapAsync(async (req, res) => {
+  await ownPortfolio(req.params.id);
   res.json({ points: await getHistory(req.params.id) });
 }));
 
@@ -96,8 +103,7 @@ portfolioRouter.get(
 portfolioRouter.get(
   "/portfolios/:id/transactions",
   wrapAsync(async (req, res) => {
-    const portfolio = await getPortfolio(req.params.id);
-    if (!portfolio) throw badRequest("Portfolio not found");
+    await ownPortfolio(req.params.id);
 
     const all = await listTxns(req.params.id, { symbol: req.query.symbol });
     const limit = Math.min(Number(req.query.limit) || 200, 1000);
@@ -111,7 +117,7 @@ portfolioRouter.get(
 );
 
 portfolioRouter.post("/portfolios/:id/transactions", wrapAsync(async (req, res) => {
-  if (!(await getPortfolio(req.params.id))) throw badRequest("Portfolio not found");
+  await ownPortfolio(req.params.id);
   const txn = parseTxn(req.body);
   const created = await addTxn({ portfolio_id: req.params.id, ...txn });
   invalidateSearchCache();
@@ -121,7 +127,7 @@ portfolioRouter.post("/portfolios/:id/transactions", wrapAsync(async (req, res) 
 
 portfolioRouter.patch("/portfolios/:id/transactions/:txnId", wrapAsync(async (req, res) => {
   const existing = await getTxn(req.params.txnId);
-  if (!existing || existing.portfolio_id !== req.params.id) throw badRequest("Transaction not found");
+  if (!existing || existing.portfolio_id !== req.params.id) throw notFound("Transaction not found");
   const { id, _id, portfolio_id, created_at, ...current } = existing;
   const txn = parseTxn({ ...current, ...req.body });
   invalidateSearchCache();
@@ -130,7 +136,7 @@ portfolioRouter.patch("/portfolios/:id/transactions/:txnId", wrapAsync(async (re
 
 portfolioRouter.delete("/portfolios/:id/transactions/:txnId", wrapAsync(async (req, res) => {
   const existing = await getTxn(req.params.txnId);
-  if (!existing || existing.portfolio_id !== req.params.id) throw badRequest("Transaction not found");
+  if (!existing || existing.portfolio_id !== req.params.id) throw notFound("Transaction not found");
   await deleteTxn(req.params.txnId);
   invalidateSearchCache();
   res.json({ status: "ok" });

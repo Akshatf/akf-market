@@ -21,6 +21,16 @@ const app = express();
 app.use(cors({ origin: process.env.CORS_ORIGIN?.split(",") || true }));
 app.use(express.json({ limit: "1mb" }));
 
+// One line per API request: method, path, status, duration. /health is skipped (pinged often).
+app.use("/api", (req, res, next) => {
+  const t0 = Date.now();
+  res.on("finish", () => {
+    const ms = Date.now() - t0;
+    console.log(`[http] ${req.method} ${req.originalUrl.split("?")[0]} ${res.statusCode} ${ms}ms${ms > 3000 ? " SLOW" : ""}`);
+  });
+  next();
+});
+
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/icon.png", express.static(path.resolve(__dirname, "..", "static", "icon.png")));
 app.use("/api", requireUser, router);
@@ -37,7 +47,25 @@ await startQuoteCache();
 startIpoRefresh();
 scheduleJobs();
 
-const server = app.listen(PORT, () => console.log(`API listening on http://localhost:${PORT}`));
+const server = app.listen(PORT, () => {
+  console.log(`API listening on port ${PORT}`);
+  const on = (v) => (v ? "set" : "MISSING");
+  console.log(
+    `[config] node=${process.version} db=${process.env.MONGODB_URI ? "mongo" : "json-file"} ` +
+      `clerk=${on(process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY)} ` +
+      `cors=${process.env.CORS_ORIGIN || "ANY (CORS_ORIGIN not set)"} ` +
+      `nse=${process.env.NSE_ENABLED === "false" ? "off" : "on"} ` +
+      `smtp=${on(process.env.SMTP_HOST && process.env.SMTP_PASSWORD)} ` +
+      `vapid=${on(process.env.VAPID_PRIVATE_KEY_PATH)} ` +
+      `mem=${Math.round(process.memoryUsage().rss / 1048576)}MB`
+  );
+});
+
+// Memory check every 5 min: Render's free plan has 512MB and kills the process past it.
+setInterval(() => {
+  const m = process.memoryUsage();
+  console.log(`[mem] rss=${Math.round(m.rss / 1048576)}MB heap=${Math.round(m.heapUsed / 1048576)}MB`);
+}, 5 * 60 * 1000).unref();
 
 async function shutdown() {
   console.log("Shutting down...");

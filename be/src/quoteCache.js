@@ -56,7 +56,9 @@ export async function sweep() {
   // (and is never limited by) that user's context.
   sweeping = asSystem(async () => {
     try {
+      const t0 = Date.now();
       const symbols = [...new Set([...entries.map((e) => e.symbol), ...extras])];
+      console.log(`[sweep] start: ${symbols.length} symbols, nse=${asOf !== null}`);
       const yfSymbols = symbols.map(toYfSymbol);
       const idxSymbols = INDEX_DEFS.map((d) => d.symbol);
       const quotes = await fetchQuotes([...yfSymbols, ...idxSymbols], { nse: asOf !== null });
@@ -67,6 +69,8 @@ export async function sweep() {
       });
       indexQuotes = INDEX_DEFS.map((d) => ({ ...d, ...(quotes[d.symbol] || { price: null, prev_close: null, pct_change: null }) }));
       asOf = new Date().toISOString();
+      const priced = symbols.filter((s) => rows.get(s)?.price != null).length;
+      console.log(`[sweep] done in ${Date.now() - t0}ms: ${priced}/${symbols.length} priced, ${indexQuotes.filter((i) => i.price != null).length}/${indexQuotes.length} indices`);
     } catch (err) {
       console.error("[quoteCache] sweep failed:", err.message || err);
     } finally {

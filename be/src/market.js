@@ -163,9 +163,13 @@ async function fetchQuoteFromNse(yfSymbol) {
       weekHigh: week.max ?? null,
     };
   } catch (error) {
+    nseErrors.set(String(error?.message || error).slice(0, 120), (nseErrors.get(String(error?.message || error).slice(0, 120)) || 0) + 1);
     return null;
   }
 }
+
+// Reasons NSE lookups failed since the last fetchQuotes summary (message -> count).
+const nseErrors = new Map();
 
 async function fetchQuoteWithRetry(sym, retries = 3, baseDelayMs = 3000) {
   for (let attempt = 0; ; attempt++) {
@@ -229,12 +233,54 @@ async function fetchYahooBatch(symbols, retries = 3, baseDelayMs = 3000) {
       const res = await yahooFinance.quote(symbols);
       return Array.isArray(res) ? res : res ? [res] : [];
     } catch (error) {
-      const isRateLimited = /Too Many Requests/i.test(error.message || "");
+      // A blocked crumb request (datacenter IPs) won't recover by waiting; fail fast
+      // so the crumb-free chart fallback can take over.
+      const isRateLimited = /Too Many Requests/i.test(error.message || "") && !/crumb/i.test(error.message || "");
       if (!isRateLimited || attempt >= retries) throw error;
       const jitter = Math.random() * 1000;
       await sleep(baseDelayMs * 2 ** attempt + jitter);
     }
   }
+}
+
+// Crumb-free fallback: Yahoo's chart endpoint needs no crumb/cookie, so it still works
+// when the quote endpoint refuses our IP (e.g. cloud hosts). Open and previous close
+// come from the daily candles (last bar = current/latest session).
+async function fetchYahooChartQuote(sym) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`;
+  const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`chart ${res.status}`);
+  const r = (await res.json())?.chart?.result?.[0];
+  const m = r?.meta;
+  if (!m || m.regularMarketPrice == null) return null;
+  const q = r.indicators?.quote?.[0] || {};
+  const closes = (q.close || []).filter((v) => v != null);
+  const opens = (q.open || []).filter((v) => v != null);
+  const prev = closes.length >= 2 ? closes[closes.length - 2] : m.chartPreviousClose ?? null;
+  return shapeYahooQuote({
+    regularMarketPrice: m.regularMarketPrice,
+    regularMarketOpen: opens.length ? opens[opens.length - 1] : null,
+    regularMarketPreviousClose: prev,
+    regularMarketDayLow: m.regularMarketDayLow,
+    regularMarketDayHigh: m.regularMarketDayHigh,
+    fiftyTwoWeekLow: m.fiftyTwoWeekLow,
+    fiftyTwoWeekHigh: m.fiftyTwoWeekHigh,
+  });
+}
+
+export async function fetchYahooCharts(symbols, concurrency = 6) {
+  const out = {};
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, symbols.length) }, async () => {
+    while (i < symbols.length) {
+      const sym = symbols[i++];
+      try {
+        const q = await fetchYahooChartQuote(sym);
+        if (q) out[sym] = q;
+      } catch { /* leave this symbol unpriced */ }
+    }
+  }));
+  return out;
 }
 
 // NSE is preferred per symbol (it is the authoritative source and carries the fuller
@@ -247,8 +293,11 @@ async function fetchYahooBatch(symbols, retries = 3, baseDelayMs = 3000) {
 export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
   if (!symbols.length) return {};
 
+  const t0 = Date.now();
   const result = {};
   const needYahoo = [];
+  let nseOk = 0, yahooOk = 0, chartOk = 0;
+  nseErrors.clear();
 
   for (const [index, sym] of symbols.entries()) {
     // Only pace the NSE calls; the Yahoo side is now batched, not looped.
@@ -262,6 +311,7 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
       }
     }
     if (nseQuote) {
+      nseOk++;
       const { price, open, prevClose, dayLow, dayHigh, weekLow, weekHigh } = nseQuote;
       result[sym] = {
         price,
@@ -289,16 +339,29 @@ export async function fetchQuotes(symbols, { nse = NSE_ENABLED } = {}) {
         const key = q?.symbol;
         if (!key) continue;
         const shaped = shapeYahooQuote(q);
-        if (shaped) result[key] = shaped;
+        if (shaped) { result[key] = shaped; yahooOk++; }
       }
     } catch (error) {
       console.error(
         `fetchQuotes: Yahoo batch of ${batch.length} failed:`,
         error.message || error
       );
+      const viaChart = await fetchYahooCharts(batch);
+      Object.assign(result, viaChart);
+      chartOk += Object.keys(viaChart).length;
+      console.log(`[quotes] chart fallback priced ${Object.keys(viaChart).length}/${batch.length}`);
     }
   }
 
+  const missing = symbols.filter((s) => !result[s]);
+  console.log(
+    `[quotes] ${symbols.length} requested | nse=${nse ? nseOk : "skipped"} yahoo=${yahooOk} chart=${chartOk} missing=${missing.length} | ${Date.now() - t0}ms` +
+      (missing.length ? ` | unpriced: ${missing.slice(0, 8).join(",")}${missing.length > 8 ? ",..." : ""}` : "")
+  );
+  if (nse && nseErrors.size) {
+    const top = [...nseErrors].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m, n]) => `"${m}" x${n}`).join("; ");
+    console.log(`[quotes] NSE failures: ${top}`);
+  }
   return result;
 }
 
